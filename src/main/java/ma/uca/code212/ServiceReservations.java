@@ -39,4 +39,14 @@ public final class ServiceReservations {
     public synchronized List<Reservation> lister() {
         return List.copyOf(reservations);
     }
+
+    public synchronized List<Reservation> listerParMateriel(String code) {
+        var resultat = new ArrayList<Reservation>();
+        for (var reservation : reservations) {
+            if (reservation.materiel().equals(code)) {
+                resultat.add(reservation);
+            }
+        }
+        return List.copyOf(resultat);
+    }
 }
