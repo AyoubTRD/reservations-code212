@@ -33,7 +33,7 @@ public final class ServiceReservations {
     }
 
     public synchronized boolean annuler(long id) {
-        return reservations.removeIf(reservation -> reservation.id() > id);
+        return reservations.removeIf(reservation -> reservation.id() == id);
     }
 
     public synchronized List<Reservation> lister() {
