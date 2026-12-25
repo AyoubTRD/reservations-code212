@@ -35,16 +35,20 @@ pipeline {
             }
         }
 
-        stage('JDK 17') {
-            agent { docker { image 'maven:3.9.16-eclipse-temurin-17' } }
-            steps { verifierAvecJdk('17') }
-            post { always { junit 'target/surefire-reports/TEST-*.xml' } }
-        }
+        stage('Compatibilité JDK') {
+            parallel {
+                stage('JDK 17') {
+                    agent { docker { image 'maven:3.9.16-eclipse-temurin-17' } }
+                    steps { verifierAvecJdk('17') }
+                    post { always { junit 'target/surefire-reports/TEST-*.xml' } }
+                }
 
-        stage('JDK 21') {
-            agent { docker { image 'maven:3.9.16-eclipse-temurin-21' } }
-            steps { verifierAvecJdk('21') }
-            post { always { junit 'target/surefire-reports/TEST-*.xml' } }
+                stage('JDK 21') {
+                    agent { docker { image 'maven:3.9.16-eclipse-temurin-21' } }
+                    steps { verifierAvecJdk('21') }
+                    post { always { junit 'target/surefire-reports/TEST-*.xml' } }
+                }
+            }
         }
 
         stage('Analyse SonarQube') {
