@@ -2,15 +2,19 @@ package ma.uca.code212;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
 /** Disponibilités d'un matériel sur une plage d'ouverture, à partir de ses réservations. */
 public final class Planning {
+    /** Le Maroc change d'heure pendant le ramadan : une durée se calcule dans le fuseau du centre. */
+    private static final ZoneId FUSEAU = ZoneId.of("Africa/Casablanca");
+
     public record Creneau(LocalDateTime debut, LocalDateTime fin) {
         public Duration duree() {
-            return Duration.between(debut, fin);
+            return Duration.between(debut.atZone(FUSEAU), fin.atZone(FUSEAU));
         }
     }
 
@@ -47,7 +51,7 @@ public final class Planning {
     }
 
     public double tauxOccupation() {
-        var total = Duration.between(ouverture, fermeture);
+        var total = new Creneau(ouverture, fermeture).duree();
         var libre = creneauxLibres().stream()
             .map(Creneau::duree)
             .reduce(Duration.ZERO, Duration::plus);
