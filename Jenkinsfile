@@ -20,6 +20,11 @@ pipeline {
                 always {
                     junit 'target/surefire-reports/TEST-*.xml'
                 }
+                success {
+                    recordCoverage(
+                        tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']]
+                    )
+                }
             }
         }
     }
