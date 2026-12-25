@@ -9,6 +9,9 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
+                script {
+                    env.COMMIT_CONSTRUIT = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                }
             }
         }
 
@@ -30,6 +33,18 @@ pipeline {
                     )
                 }
             }
+        }
+
+        stage('JDK 17') {
+            agent { docker { image 'maven:3.9.16-eclipse-temurin-17' } }
+            steps { verifierAvecJdk('17') }
+            post { always { junit 'target/surefire-reports/TEST-*.xml' } }
+        }
+
+        stage('JDK 21') {
+            agent { docker { image 'maven:3.9.16-eclipse-temurin-21' } }
+            steps { verifierAvecJdk('21') }
+            post { always { junit 'target/surefire-reports/TEST-*.xml' } }
         }
 
         stage('Analyse SonarQube') {
@@ -60,4 +75,16 @@ pipeline {
             }
         }
     }
+}
+
+// Chaque JDK a son workspace (alloué par Jenkins) et son dépôt Maven, pour ne rien partager en parallèle.
+void verifierAvecJdk(String jdk) {
+    checkout scm
+    sh label: "Versions JDK ${jdk}", script: '''
+        test "$(git rev-parse HEAD)" = "$COMMIT_CONSTRUIT"
+        echo "Commit $COMMIT_CONSTRUIT dans $WORKSPACE"
+        java -version
+        mvn -version
+    '''
+    sh label: "Tests JDK ${jdk}", script: "mvn -B -Dmaven.repo.local=/var/jenkins_home/.m2-jdk${jdk} clean verify"
 }
